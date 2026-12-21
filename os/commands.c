@@ -644,9 +644,9 @@ cmd_change_fs (cmd_context_s* ctxt) {
 }
 
 
-void leading_wspace (int start, int stop) {
+void leading_wspace (int fd, int start, int stop) {
 	for (int i = start; i < stop; i++) {
-		printf_f(STDOUT, " ");
+		printf_f(fd, " ");
 	}
 }
 
@@ -662,13 +662,18 @@ int cmd_dir (cmd_context_s* ctxt) {
 		int nlen;
 		nlen = strlen(name);
 		printf_f(STDOUT, "%s", name);
-		leading_wspace(nlen, 20);
+		leading_wspace(STDOUT, nlen, 20);
 		nlen = printf_f(STDOUT, "%i", size);
-		leading_wspace(nlen, 20);
+		leading_wspace(STDOUT, nlen, 20);
 		//printf_f(STDOUT, "attr:0x%04x,start:0x%04x\n", entry->attrib, entry->start);
 		printf_f(STDOUT, "\n");
 	}
 	closedir_f(fs);
+	int freeblocks = freeblocks_f(fs);
+    if (freeblocks >= 0) {
+		leading_wspace(STDOUT, 0, 20);
+        printf_f(STDOUT, "%i blocks free\n", freeblocks);
+    }
 	return cmd_fsinfo();
 }
 

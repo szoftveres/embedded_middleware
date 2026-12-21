@@ -71,6 +71,7 @@ int generic_fs_delete (generic_fs_t* instance, char* name);
 int generic_fs_opendir (generic_fs_t* instance);
 int generic_fs_walkdir (generic_fs_t* instance, char** name, int* size);
 int generic_fs_closedir (generic_fs_t* instance);
+int generic_fs_freeblocks (generic_fs_t* instance);
 
 /* ------------------------------- */
 
@@ -97,6 +98,7 @@ typedef struct fs_instance_s {
     int (*opendir) (void*);
     int (*walkdir) (void*, char**, int*);
     int (*closedir) (void*);
+    int (*freeblocks) (void*);
 
 } fs_instance_t;
 
@@ -132,7 +134,8 @@ int fs_broker_register_fs (fs_broker_t* instance,
 
 						   int (*opendir) (void*),
 						   int (*walkdir) (void*, char**, int*),
-						   int (*closedir) (void*)
+						   int (*closedir) (void*),
+                           int (*freeblocks) (void*)
 						   );
 void* fs_broker_unregister_fs (fs_broker_t* instance, int idx);
 
@@ -156,6 +159,7 @@ int delete_f (fs_broker_t* broker, char* name);
 int opendir_f (fs_broker_t* broker);
 int walkdir_f (fs_broker_t* broker, char** name, int* size);
 int closedir_f (fs_broker_t* broker);
+int freeblocks_f (fs_broker_t* broker);
 
 
 #endif /* INC_FS_BROKER_H_ */

@@ -210,6 +210,7 @@ int generic_fs_walkdir (generic_fs_t* instance, char** name, int* size) {
 
 
 int generic_fs_closedir (generic_fs_t* instance) {return 1;}
+int generic_fs_freeblocks (generic_fs_t* instance) {return -1;}
 
 
 /* ------------------------------- */
@@ -273,7 +274,8 @@ int fs_broker_register_fs (fs_broker_t* instance,
 						   int (*delete) (void*, char*),
 						   int (*opendir) (void*),
 						   int (*walkdir) (void*, char**, int*),
-						   int (*closedir) (void*)) {
+						   int (*closedir) (void*),
+						   int (*freeblocks) (void*)) {
 
 	int idx = fs_broker_find_empty_instance_slot(instance);
 	if (idx < 0) {
@@ -291,6 +293,7 @@ int fs_broker_register_fs (fs_broker_t* instance,
 	instance->fs_instance[idx].opendir = opendir;
 	instance->fs_instance[idx].walkdir = walkdir;
 	instance->fs_instance[idx].closedir = closedir;
+	instance->fs_instance[idx].freeblocks = freeblocks;
 
 	return idx;
 }
@@ -483,5 +486,11 @@ int walkdir_f (fs_broker_t* broker, char** name, int* size) {
 int closedir_f (fs_broker_t* broker) {
 	int fs = broker->current_fs;
 	return broker->fs_instance[fs].closedir(broker->fs_instance[fs].instance);
+}
+
+
+int freeblocks_f (fs_broker_t* broker) {
+    int fs = broker->current_fs;
+    return broker->fs_instance[fs].freeblocks(broker->fs_instance[fs].instance);
 }
 

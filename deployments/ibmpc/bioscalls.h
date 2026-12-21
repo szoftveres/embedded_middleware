@@ -10,6 +10,7 @@ extern int bios_get_ram (void);
 
 extern int bios_disk_reset (void);
 extern int bios_disk_read_chs (int c, int h, int s, void* buf);
+extern int bios_disk_write_chs (int c, int h, int s, void* buf);
 
 
 #endif

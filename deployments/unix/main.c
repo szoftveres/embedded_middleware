@@ -93,9 +93,9 @@ int main(void)
 
   void* ramdrvmem = t_malloc(RAMDRIVE_SIZE);
   if (!ramdrvmem) {
-  	  console_printf("RAMDRIVE alloc error");
-  	  cpu_halt();
-    }
+    console_printf("RAMDRIVE alloc error");
+    cpu_halt();
+  }
   // RAM instance
   ramdrive = blockdevice_create(RAMDRIVE_PAGE, RAMDRIVE_MAX_PAGEADDRESS, ramdrive_read_page, ramdrive_write_page, ramdrvmem);
   if (!ramdrive) {
@@ -105,8 +105,8 @@ int main(void)
 
   ramfs = fs_create(ramdrive);
   if (!ramfs) {
-  	  console_printf("ramFS init error");
-  	  cpu_halt();
+    console_printf("ramFS init error");
+    cpu_halt();
   }
   fs_format(ramfs, 16); // Always format the ramdrive at each stratup
 
@@ -131,7 +131,8 @@ int main(void)
 						(int (*) (void*, char*)) fs_delete,
 						(int (*) (void*)) fs_opendir,
 						(int (*) (void*, char**, int*)) fs_walkdir,
-						(int (*) (void*)) fs_closedir);
+						(int (*) (void*)) fs_closedir,
+						(int (*) (void*)) fs_count_empty_blocks);
 
   fs_broker_register_fs(fs,
                         &unixfs,
@@ -145,13 +146,14 @@ int main(void)
 						(int (*) (void*, char*)) unixfswrapper_delete,
 						(int (*) (void*)) unixfswrapper_opendir,
 						(int (*) (void*, char**, int*)) unixfswrapper_walkdir,
-						(int (*) (void*)) unixfswrapper_closedir);
+						(int (*) (void*)) unixfswrapper_closedir,
+						(int (*) (void*)) generic_fs_freeblocks);
 
 
   program = program_create(20, 80); // 20 lines, 80 characters each -> 1.6k max program size
   if (!program) {
-  	  console_printf("program init error");
-  	  cpu_halt();
+    console_printf("program init error");
+    cpu_halt();
   }
 
 
@@ -196,9 +198,9 @@ int main(void)
   }
 
   fs_broker_register_fs(fs,
-		  	  	  	    devfs,
+                        devfs,
 						'D',
-		  	  	  	    (int (*)(void*, char*, int)) generic_fs_open,
+                        (int (*)(void*, char*, int)) generic_fs_open,
 						(void (*) (void*, int)) generic_fs_close,
 						(void (*) (void*, int)) generic_fs_rewind,
 						(int (*) (void*, int, char*, int)) generic_fs_read,
@@ -207,7 +209,8 @@ int main(void)
 						(int (*) (void*, char*)) generic_fs_delete,
 						(int (*) (void*)) generic_fs_opendir,
 						(int (*) (void*, char**, int*)) generic_fs_walkdir,
-						(int (*) (void*)) generic_fs_closedir);
+						(int (*) (void*)) generic_fs_closedir,
+						(int (*) (void*)) generic_fs_freeblocks);
 
 
   setup_commands();
@@ -226,7 +229,6 @@ int main(void)
   }
   stdiostack_push(&iostack, fcon, fcon, fcon);
 
-  
   command_line_loop();
   console_printf("\nDone");
 

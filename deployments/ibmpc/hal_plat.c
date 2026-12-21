@@ -11,12 +11,32 @@ int ticks_getter (void) {
 }
 
 
+static int lfsr;
+
 int rnd_setter (int rand_set) {
+    lfsr = rand_set;
 	return 1;
 }
 
+
+// 16-bit Fibonacci LFSR
 int rnd_getter (void) {
-	return 1;
+
+    if (!lfsr) {
+        lfsr = ticks;
+    }
+
+    uint16_t bit = 0;
+
+    bit ^= (lfsr & 0x8000) ? 1 : 0; // 16
+    bit ^= (lfsr & 0x2000) ? 1 : 0; // 14
+    bit ^= (lfsr & 0x1000) ? 1 : 0; // 13
+    bit ^= (lfsr & 0x0400) ? 1 : 0; // 11
+
+    lfsr <<= 1;
+    lfsr |= (bit & 0x0001);
+
+	return lfsr;
 }
 
 

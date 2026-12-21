@@ -1,4 +1,3 @@
-
 #include <string.h> // memcpy
 #include <stdio.h> // sprintf
 #include "os/hal_plat.h" // HAL
@@ -12,6 +11,7 @@
 #include "cpuutils.h"
 #include "malloc.h"
 #include "os/terminal_input.h"
+#include "floppy144.h"
 
 
 extern unsigned int brk__;
@@ -64,6 +64,9 @@ void put_online_char (char c) {
 }
 
 
+/* ======================================================================== */
+
+
 #define RAMDRIVE_PAGE (128)
 #define RAMDRIVE_SIZE (16384)
 #define RAMDRIVE_MAX_PAGEADDRESS ((RAMDRIVE_SIZE) / (RAMDRIVE_PAGE))
@@ -74,7 +77,7 @@ ramdrive_read_page (blockdevice_t* blockdevice, int pageaddress) {
 	if (pageaddress >= RAMDRIVE_MAX_PAGEADDRESS) {
 		return 0;
 	}
-    far_memcpy(get_ds(), blockdevice->buffer, blockdevice->context, (pageaddress * RAMDRIVE_PAGE), RAMDRIVE_PAGE);
+    far_memcpy(get_ds(), blockdevice->buffer, (unsigned int)blockdevice->context, (void*)(pageaddress * RAMDRIVE_PAGE), RAMDRIVE_PAGE);
 	return RAMDRIVE_PAGE;
 }
 
@@ -84,9 +87,41 @@ ramdrive_write_page (blockdevice_t* blockdevice, int pageaddress) {
 	if (pageaddress >= RAMDRIVE_MAX_PAGEADDRESS) {
 		return 0;
 	}
-    far_memcpy(blockdevice->context, (pageaddress * RAMDRIVE_PAGE), get_ds(), blockdevice->buffer, RAMDRIVE_PAGE);
+    far_memcpy((unsigned int)blockdevice->context, (void*)(pageaddress * RAMDRIVE_PAGE), get_ds(), blockdevice->buffer, RAMDRIVE_PAGE);
 	return RAMDRIVE_PAGE;
 }
+
+
+/* ======================================================================== */
+
+#define FLOPPY_BLOCK (512)
+#define FLOPPY_START_BLOCK (1024)
+#define FLOPPY_MAX_BLOCK (1024)
+
+
+int
+floppy_read_block (blockdevice_t* blockdevice, int pageaddress) {
+    if (pageaddress >= FLOPPY_MAX_BLOCK) {
+        return 0;
+    }
+    disk_read_lba_144(pageaddress + FLOPPY_START_BLOCK, blockdevice->buffer);
+    return FLOPPY_BLOCK;
+}
+
+
+int
+floppy_write_block (blockdevice_t* blockdevice, int pageaddress) {
+    if (pageaddress >= FLOPPY_MAX_BLOCK) {
+        return 0;
+    }
+    disk_write_lba_144(pageaddress + FLOPPY_START_BLOCK, blockdevice->buffer);
+    return FLOPPY_BLOCK;
+}
+
+
+/* ======================================================================== */
+
+fs_t *floppyfs;
 
 
 int main (void) {
@@ -104,11 +139,30 @@ int main (void) {
 	  cpu_halt();
   }
 
+  blockdevice_t *floppydrive = blockdevice_create(FLOPPY_BLOCK,
+                                                  FLOPPY_MAX_BLOCK,
+                                                  floppy_read_block,
+                                                  floppy_write_block,
+                                                  NULL);
+  if (!floppydrive) {
+      console_printf("floppydrive init error");
+      cpu_halt();
+  }
+  floppyfs = fs_create(floppydrive);
+  if (!floppyfs) {
+      console_printf("floppyfs init error");
+      cpu_halt();
+  }
+  if (!fs_verify(floppyfs)) {
+      console_printf("floppy unformatted, run 'format'");
+  }
+
+
   blockdevice_t *ramdrive = blockdevice_create(RAMDRIVE_PAGE,
                                                RAMDRIVE_MAX_PAGEADDRESS,
                                                ramdrive_read_page,
                                                ramdrive_write_page,
-                                               get_ds() + 0x1000); // Next adjacent segment
+                                               (void*)(get_ds() + 0x1000)); // Next adjacent segment
   if (!ramdrive) {
 	  console_printf("RAMDRIVE init error");
 	  cpu_halt();
@@ -176,6 +230,22 @@ int main (void) {
   }
 
   fs_broker_register_fs(fs,
+                        floppyfs,
+                        'A',
+                        (int (*)(void*, char*, int)) fs_open,
+                        (void (*) (void*, int)) fs_close,
+                        (void (*) (void*, int)) fs_rewind,
+                        (int (*) (void*, int, char*, int)) fs_read,
+                        (int (*) (void*, int, int)) fs_watch_read,
+                        (int (*) (void*, int, char*, int)) fs_write,
+                        (int (*) (void*, char*)) fs_delete,
+                        (int (*) (void*)) fs_opendir,
+                        (int (*) (void*, char**, int*)) fs_walkdir,
+                        (int (*) (void*)) fs_closedir,
+                        (int (*) (void*)) fs_count_empyt_blocks);
+
+
+  fs_broker_register_fs(fs,
                         ramfs,
 						'M',
                         (int (*)(void*, char*, int)) fs_open,
@@ -187,7 +257,8 @@ int main (void) {
 						(int (*) (void*, char*)) fs_delete,
 						(int (*) (void*)) fs_opendir,
 						(int (*) (void*, char**, int*)) fs_walkdir,
-						(int (*) (void*)) fs_closedir);
+						(int (*) (void*)) fs_closedir,
+                        (int (*) (void*)) fs_count_empyt_blocks);
 
   fs_broker_register_fs(fs,
                         devfs,
@@ -201,7 +272,8 @@ int main (void) {
 						(int (*) (void*, char*)) generic_fs_delete,
 						(int (*) (void*)) generic_fs_opendir,
 						(int (*) (void*, char**, int*)) generic_fs_walkdir,
-						(int (*) (void*)) generic_fs_closedir);
+						(int (*) (void*)) generic_fs_closedir,
+                        (int (*) (void*)) generic_fs_freeblocks);
 
 
 

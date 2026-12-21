@@ -130,7 +130,6 @@ int fs_get_fp_for_node (fs_t* instance, int n) {
 }
 
 
-
 void fs_load_direntry (fs_t* instance, int entry) {
 
 	if (instance->recent_direntry != entry) {
@@ -289,7 +288,7 @@ block_t fs_fat_find_empyt_block (fs_t* instance) {
 }
 
 
-int fs_count_empyt_blocks (fs_t* instance) {
+int fs_count_empty_blocks (fs_t* instance) {
 	block_t block;
 	int n = 0;
 
@@ -301,7 +300,7 @@ int fs_count_empyt_blocks (fs_t* instance) {
 }
 
 
-int fs_count_empyt_direntries (fs_t* instance) {
+int fs_count_empty_direntries (fs_t* instance) {
 	int d;
 	int n = 0;
 
@@ -540,6 +539,7 @@ int fs_read (fs_t* instance, int fd, char* buf, int count) {
 int fs_watch_read (fs_t* instance, int fd, int timeout) {
     return 1;
 }
+
 
 int fs_write (fs_t* instance, int fd, char* buf, int count) {
 	block_t block;

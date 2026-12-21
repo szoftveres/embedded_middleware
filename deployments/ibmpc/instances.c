@@ -2,7 +2,9 @@
 #include "os/globals.h"  // config instance
 #include "os/keyword.h"  // cmd_params_t
 #include "os/hal_plat.h" // malloc free
+#include "os/fatsmall_fs.h"
 #include "cpuutils.h" // malloc free
+#include "strlib.h" // strcmp
 
 static const char* not_a_number = "Not a number\n";
 static const char* invalid_val = "Invalid value \'%i\'\n";
@@ -65,11 +67,31 @@ int out_func (cmd_context_s* ctxt) {
     return 1;
 }
 
+extern fs_t *floppyfs;
+
+int cmd_format (cmd_context_s* ctxt) {
+    char line[64];
+    printf_f(STDERR, " type \"yes\"<enter> > ");
+
+    read_f_line(fs, STDIN, line, 64);
+
+    line[3] = '\0';
+    if (strcmp(line, "yes")) {
+        printf_f(STDERR, "aborted\n");
+        return 1;
+    }
+    fs_format(floppyfs, 32);
+
+    return cmd_fsinfo();
+}
+
+
 
 int setup_persona_commands (void) {
     keyword_add("in", "(addr) - peek", in_func);
 	keyword_add("out", "<addr> <data> - poke", out_func);
     keyword_add("sleep", "[millisecs] - sleep", cmd_sleep);
+    keyword_add("format", "- format floppy", cmd_format);
 	return 0;
 }
 

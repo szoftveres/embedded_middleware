@@ -7,6 +7,7 @@
 
 .global bios_disk_reset
 .global bios_disk_read_chs
+.global bios_disk_write_chs
 
 
 
@@ -86,6 +87,51 @@ bios_disk_read_chs:
         
     movb    $0x02,%ah       # AH=02h: Read Sectors From Drive
     movb    $0x01,%al       # 1 sector to read
+    int     $0x13
+    jc      1f
+    xor     %ax, %ax
+    jmp     2f
+1:
+    movb    %ah, %al
+    xorb    %ah, %ah
+2:
+    pop     %bx
+    pop     %es
+    pop     %dx
+    pop     %cx
+
+    pop     %bp
+    ret
+
+bios_disk_write_chs:
+    push    %bp
+    movw    %sp,%bp
+
+    push    %cx
+    push    %dx
+    push    %es
+    push    %bx
+
+    push    %ds             # ES:BX: buffer
+    pop     %es
+    movw    0xA(%bp), %bx
+
+    movw    0x6(%bp), %dx   # head
+    xchg    %dl, %dh 
+    movb    $0x0, %dl        # drive no.
+    
+    movw    0x8(%bp), %cx   # sector
+    andb    $0x3F, %cl      # 6 bits
+
+    movw    0x4(%bp), %ax   # cylinder
+    movb    %al, %ch
+    rorb    $1, %ah
+    rorb    $1, %ah
+    andb    $0xC0, %ah
+    orb     %ah, %cl
+        
+    movb    $0x03,%ah       # AH=03h: Write Sectors On Drive
+    movb    $0x01,%al       # 1 sector to write
     int     $0x13
     jc      1f
     xor     %ax, %ax

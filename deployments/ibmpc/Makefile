@@ -30,6 +30,7 @@ OBJECTS =                                               \
                         $(OBJDIR)/cpuutils_asm.o        \
                         $(OBJDIR)/main.o                \
                         $(OBJDIR)/instances.o           \
+                        $(OBJDIR)/floppy144.o           \
                         $(OBJDIR)/hal_plat.o            \
                         $(OBJDIR)/strlib.o              \
                         $(OBJDIR)/malloc.o              \
