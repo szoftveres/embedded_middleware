@@ -1,5 +1,6 @@
-#include "../os/integer_maths.h"
-#include "../os/hal_plat.h"   // dac_sample_stream_callback // This should live here btw..
+#include "../../os/integer_maths.h"
+#include "../../dsp_lib/dsp_func.h"
+#include "../../os/hal_plat.h"   // dac_sample_stream_callback // This should live here btw..
 #include "adcdac.h"
 #include <string.h> // memset
 
@@ -107,13 +108,13 @@ void sinetone (int* p) {
 
 void noisetone (int* p) {
     for (int i = 0; i != 256; i++) {
-        p[i] = (rnd_getter() % (magnitude_const() * 2)) - magnitude_const();
+        p[i] = (rnd_getter() % (MAGNITUDE_CONST * 2)) - MAGNITUDE_CONST;
     }
 }
 
 void organ (int* p, int dc_length) {
     for (int i = 0; i != dc_length; i++) {
-        p[i] = magnitude_const();
+        p[i] = MAGNITUDE_CONST;
     }
     for (int i = dc_length; i != 256; i++) {
         p[i] = cos_func(i - dc_length, 256 - dc_length);
@@ -124,27 +125,27 @@ void organ (int* p, int dc_length) {
 void overdrive (int* p, int ovd) {
     for (int i = 0; i != 256; i++) {
         p[i] = p[i] * ovd / 128;
-        if (p[i] > magnitude_const()) {p[i] = magnitude_const();}
-        if (p[i] < -magnitude_const()) {p[i] = -magnitude_const();}
+        if (p[i] > MAGNITUDE_CONST) {p[i] = MAGNITUDE_CONST;}
+        if (p[i] < -MAGNITUDE_CONST) {p[i] = -MAGNITUDE_CONST;}
     }
 }
 
 
 void sqwave (int* p, int dc_length) {
     for (int i = 0; i != dc_length; i++) {
-        p[i] = magnitude_const();
+        p[i] = MAGNITUDE_CONST;
     }
     for (int i = dc_length; i != 256; i++) {
-        p[i] = -magnitude_const();
+        p[i] = -MAGNITUDE_CONST;
     }
 }
 
 
 void ramp (int* p, int dc_length) {
     for (int i = 0; i != dc_length; i++) {
-        p[i] = magnitude_const();
+        p[i] = MAGNITUDE_CONST;
     }
-    int incr = (magnitude_const() * 2) / (256 - dc_length);
+    int incr = (MAGNITUDE_CONST * 2) / (256 - dc_length);
 
     for (int i = dc_length; i != 256; i++) {
         p[i] = p[i-1] - incr;
@@ -307,7 +308,7 @@ void parse_song (char* in) {
 
 
 	// Solo
-	a = 0; d = 2; s = 1200; r = 9; vol = 35;
+	a = 0; d = 2; s = 150; r = 9; vol = 35;
 	const int* solo = wavetable[1];
 
 	for (seq = 0; seq != MAX_SEQUENCE; seq++) {
@@ -354,7 +355,7 @@ void parse_song (char* in) {
     }
 
 	// Organ
-	a = 0; d = 6; s = 2000; r = 3; vol = 38;  // 32 sqarewave
+	a = 0; d = 6; s = 240; r = 3; vol = 43;  // 32 sqarewave
 	const int* organ = wavetable[0];
 	for (seq = 2; seq != MAX_SEQUENCE; seq++) {
 
@@ -513,10 +514,10 @@ void synth_play (void) {
 					dds_next_sample(voice[v]->osc, &i, &q);
 					i *= (int)(voice[v]->envelope);
 					i *= voice[v]->vol;
-					mix += (i / 128);
+					mix += (i / 32);
 				}
 			}
-			int16_t sampl = (int16_t) (mix / magnitude_const());
+			int16_t sampl = (int16_t) (mix / MAGNITUDE_CONST);
 
 			play_int16_sample(&sampl);
 
@@ -529,17 +530,17 @@ void synth_play (void) {
 
 				switch (voice[v]->adsr_phase) {
 				  case 0: // == Attack ==
-					if (voice[v]->envelope >= magnitude_const()) {
+					if (voice[v]->envelope >= MAGNITUDE_CONST) {
 						voice[v]->adsr_phase += 1;
 					} else {
-						voice[v]->envelope += (magnitude_const() / voice[v]->a);
+						voice[v]->envelope += (MAGNITUDE_CONST / voice[v]->a);
 					}
 					break;
 				  case 1: // == Decay ==
 					if (voice[v]->envelope <= voice[v]->s) {
 						voice[v]->adsr_phase += 1;
 					} else {
-						voice[v]->envelope -= (( magnitude_const() - voice[v]->s) / voice[v]->d);
+						voice[v]->envelope -= ((MAGNITUDE_CONST - voice[v]->s) / voice[v]->d);
 					}
                     break;
 				  case 2: // == Release ==

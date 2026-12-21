@@ -461,6 +461,8 @@ void fs_sync_open_direntry (fs_t* instance, int fd) {
 void fs_close (fs_t* instance, int fd) {
 	fat_cache_sync(instance);
 	fs_sync_open_direntry(instance, fd);
+    fs_load_direntry(instance, 0); // This triggers a write
+    fs_flush(instance);
 
 	instance->fp[fd].direntry = -1;
 }
