@@ -492,6 +492,9 @@ int fs_delete (fs_t* instance, char* name) {
 
 	fs_reclaim_blocks(instance, block);
 	fat_cache_sync(instance);
+    fs_load_direntry(instance, 0); // This triggers a write
+    fs_flush(instance);
+
 	return 0;
 }
 

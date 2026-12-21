@@ -242,7 +242,7 @@ int main (void) {
                         (int (*) (void*)) fs_opendir,
                         (int (*) (void*, char**, int*)) fs_walkdir,
                         (int (*) (void*)) fs_closedir,
-                        (int (*) (void*)) fs_count_empyt_blocks);
+                        (int (*) (void*)) fs_count_empty_blocks);
 
 
   fs_broker_register_fs(fs,
@@ -258,7 +258,7 @@ int main (void) {
 						(int (*) (void*)) fs_opendir,
 						(int (*) (void*, char**, int*)) fs_walkdir,
 						(int (*) (void*)) fs_closedir,
-                        (int (*) (void*)) fs_count_empyt_blocks);
+                        (int (*) (void*)) fs_count_empty_blocks);
 
   fs_broker_register_fs(fs,
                         devfs,
