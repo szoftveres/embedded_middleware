@@ -13,5 +13,7 @@ make
 ./instr_os_unix.bin
 
 ```
+Then type `help` for available commands.
+
 
 ![run](unix.png)
