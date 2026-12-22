@@ -47,6 +47,6 @@ void nullfile_close (struct generic_file_s *file);
 void command_line_loop ();
 
 int printf_f (int fd, const char* fmt, ...);
-
+void hexdump_16 (int addr, char* buf, int len);
 
 #endif

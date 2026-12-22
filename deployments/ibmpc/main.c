@@ -139,6 +139,8 @@ int main (void) {
 	  cpu_halt();
   }
 
+  bios_disk_reset();
+
   blockdevice_t *floppydrive = blockdevice_create(FLOPPY_BLOCK,
                                                   FLOPPY_MAX_BLOCK,
                                                   floppy_read_block,

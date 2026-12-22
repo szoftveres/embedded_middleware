@@ -15,6 +15,18 @@ static const char* name_expected = "\"name\" expected\n";
 static const char* malloc_fail = "out of memory\n";
 
 
+int continue_prompt_eval (void) {
+    char line[8];
+    printf_f(STDERR, "<enter>, or type \"exit\" > ");
+    read_f_line(fs, STDIN, line, 8);
+    line[4] = '\0';
+    if (!strcmp(line, "exit")) {
+        return 0;
+    }
+    return 1;
+}
+
+
 /* Builtin Functions */
 
 
@@ -495,6 +507,14 @@ int cmd_program_new (cmd_context_s* ctxt) {
 
 int cmd_program_list (cmd_context_s* ctxt) {
 	char *line;
+
+    int linebrk = 0;
+    if (get_data_obj_type(ctxt->params) == OBJ_TYPE_NUM) {
+        linebrk = ctxt->params->n;
+        obj_consume(&(ctxt->params));
+    }
+    int line_n = 0;
+
 	for (int i = 0; i != program->header.fields.nlines; i++) {
 		line = program_line(program, i);
 		printf_f(STDOUT, "%2i \"", i);
@@ -509,6 +529,13 @@ int cmd_program_list (cmd_context_s* ctxt) {
 			printf_f(STDOUT, "%c", byte);
 		};
 		printf_f(STDOUT, "\"\n");
+        line_n += 1;
+        if (linebrk && (line_n == linebrk)) {
+            line_n = 0;
+            if (!continue_prompt_eval()) {
+                break;
+            }
+        }
 	}
 	return 1;
 }
@@ -573,6 +600,13 @@ int cmd_program_return (cmd_context_s* ctxt) {
 
 
 int cmd_vars (cmd_context_s* ctxt) {
+    int linebrk = 0;
+    if (get_data_obj_type(ctxt->params) == OBJ_TYPE_NUM) {
+        linebrk = ctxt->params->n;
+        obj_consume(&(ctxt->params));
+    }
+
+    int line = 0;
 	for (resource_t* r = resource_it_start(); r; r = resource_it_next(r)) {
         printf_f(STDOUT, "%s : ", r->name);
         switch (r->obj->type) {
@@ -583,9 +617,16 @@ int cmd_vars (cmd_context_s* ctxt) {
             printf_f(STDOUT, "\"%s\"", r->obj->str);
             break;
           default:
-        	break;
+            break;
         }
         printf_f(STDOUT, "\n");
+        line += 1;
+        if (linebrk && (line == linebrk)) {
+            line = 0;
+            if (!continue_prompt_eval()) {
+                break;
+            }
+        }
 	}
 	return 1;
 }
@@ -657,6 +698,13 @@ int cmd_dir (cmd_context_s* ctxt) {
 	char* name;
 	int size;
 
+    int linebrk = 0;
+    if (get_data_obj_type(ctxt->params) == OBJ_TYPE_NUM) {
+        linebrk = ctxt->params->n;
+        obj_consume(&(ctxt->params));
+    }
+
+    int line = 0;
 	opendir_f(fs);
 	while ((rc = walkdir_f(fs, &name, &size))) {
 		int nlen;
@@ -667,6 +715,13 @@ int cmd_dir (cmd_context_s* ctxt) {
 		leading_wspace(STDOUT, nlen, 20);
 		//printf_f(STDOUT, "attr:0x%04x,start:0x%04x\n", entry->attrib, entry->start);
 		printf_f(STDOUT, "\n");
+        line += 1;
+        if (linebrk && (line == linebrk)) {
+            line = 0;
+            if (!continue_prompt_eval()) {
+                break;
+            }
+        }
 	}
 	closedir_f(fs);
 	int freeblocks = freeblocks_f(fs);
@@ -680,14 +735,12 @@ int cmd_dir (cmd_context_s* ctxt) {
 
 int
 cmd_hexdump (cmd_context_s* ctxt) {
-	char buf[16];
 	int fd;
 	int rc = 16;
-    int i;
     int addr = 0;
 
     if (get_data_obj_type(ctxt->params) != OBJ_TYPE_STR) {
-    	printf_f(STDERR, name_expected);
+        printf_f(STDERR, name_expected);
 		return 0;
 	}
 
@@ -698,33 +751,26 @@ cmd_hexdump (cmd_context_s* ctxt) {
 		return 0;
 	}
 
+    int linebrk = 0;
+    if (get_data_obj_type(ctxt->params) == OBJ_TYPE_NUM) {
+        linebrk = ctxt->params->n;
+        obj_consume(&(ctxt->params));
+    }
+
+    int line = 0;
     while (rc == 16) {
-    	rc = read_f_all(fs, fd, buf, 16);
-    	printf_f(STDOUT, "%04X  ", addr);
-        for (i = 0; i != 16; i++) {
-        	if (i < rc) {
-        		printf_f(STDOUT, "%02X ", buf[i]);
-        	} else {
-        		printf_f(STDOUT, "   ");
-        	}
-            if (i == 7) {
-            	printf_f(STDOUT, " ");
+	    char buf[16];
+        rc = read_f_all(fs, fd, buf, 16);
+        hexdump_16(addr, buf, rc);
+        addr += 16;
+
+        line += 1;
+        if (linebrk && (line == linebrk)) {
+            line = 0;
+            if (!continue_prompt_eval()) {
+                break;
             }
         }
-        printf_f(STDOUT, " |");
-        for (i = 0; i != 16; i++) {
-        	if (i < rc) {
-				if (buf[i] < 0x20 || buf[i] > 0x7E) {
-					printf_f(STDOUT, ".");
-				} else {
-					printf_f(STDOUT, "%c", buf[i]);
-				}
-        	} else {
-        		printf_f(STDOUT, " ");
-        	}
-        }
-        addr += 16;
-        printf_f(STDOUT, "|\n");
     }
 
 	close_f(fs, fd);
@@ -810,10 +856,24 @@ int cmd_copy (cmd_context_s* ctxt) {
 
 
 int cmd_help (cmd_context_s* ctxt) {
+    int linebrk = 0;
+    if (get_data_obj_type(ctxt->params) == OBJ_TYPE_NUM) {
+        linebrk = ctxt->params->n;
+        obj_consume(&(ctxt->params));
+    }
+
+    int line = 0;
 	keyword_t *kw = keyword_it_start();
 	while (kw) {
 		printf_f(STDOUT, "  %s %s\n", kw->token, kw->helpstr);
 		kw = keyword_it_next(kw);
+        line += 1;
+        if (linebrk && (line == linebrk)) {
+            line = 0;
+            if (!continue_prompt_eval()) {
+                break;
+            }
+        }
 	}
 	return 1;
 }
@@ -877,11 +937,8 @@ int cmd_exit (cmd_context_s* ctxt) {
 
 int setup_commands (void) {
 
-
-	//keyword_add("unalias", " - name", cmd_unalias);
-	//keyword_add("alias", " - name \"commands\"", cmd_alias);
-
-
+	// This must come first  =======================
+	keyword_add("help", "<opt:[lines]> - print this help", cmd_help);
 
 	// BUILTIN FUNCTIONS =======================
 	keyword_add("ticks", "", ticks_func);
@@ -895,8 +952,8 @@ int setup_commands (void) {
 
 	// FILE OPS  ==================================
 	keyword_add("del", "\"file\"", cmd_del);
-	keyword_add("hexdump", "\"file\"", cmd_hexdump);
-	keyword_add("dir", "- list files", cmd_dir);
+	keyword_add("hexdump", "\"file\" <opt:[lines]>", cmd_hexdump);
+	keyword_add("dir", "<opt:[lines]> - list files", cmd_dir);
 	keyword_add("copy", "\"src\" \"new\" <opt:[bytes]>", cmd_copy);
 	keyword_add("cd", "\"letter\"", cmd_change_fs);
 
@@ -909,7 +966,7 @@ int setup_commands (void) {
 	keyword_add("goto", "[line] - jump", cmd_program_goto);
 	keyword_add("end", "- end program", cmd_program_end);
 	keyword_add("run", "- run program", cmd_program_run);
-	keyword_add("list", "- list program", cmd_program_list);
+	keyword_add("list", "<opt:[lines]> - list program", cmd_program_list);
 	keyword_add("[0-n]", "\"cmdline\" - enter command line", NULL);
 	keyword_add("new", "- clear program", cmd_program_new);
 
@@ -926,8 +983,7 @@ int setup_commands (void) {
 	keyword_add("mem", "- mem info", cmd_mem);
 	keyword_add("ver", "- FW build", cmd_ver);
 	keyword_add("clr", "- clr vars", cmd_clr);
-	keyword_add("vars", "- print vars", cmd_vars);
-	keyword_add("help", "- print this help", cmd_help);
+	keyword_add("vars", "<opt:[lines]> - print vars", cmd_vars);
 
 	return 0;
 }

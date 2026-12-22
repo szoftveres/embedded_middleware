@@ -214,3 +214,35 @@ int printf_f (int fd, const char* fmt, ...) {
 	write_f_all(fs, fd, buf, len);
 	return len;
 }
+
+
+void hexdump_16 (int addr, char* buf, int len) {
+    int i;
+    printf_f(STDOUT, "%04X  ", addr);
+    for (i = 0; i != 16; i++) {
+        if (i < len) {
+            printf_f(STDOUT, "%02X ", buf[i]);
+        } else {
+            printf_f(STDOUT, "   ");
+        }
+        if (i == 7) {
+            printf_f(STDOUT, " ");
+        }
+    }
+    printf_f(STDOUT, " |");
+    for (i = 0; i != 16; i++) {
+        if (i < len) {
+            if (buf[i] < 0x20 || buf[i] > 0x7E) {
+                printf_f(STDOUT, ".");
+            } else {
+                printf_f(STDOUT, "%c", buf[i]);
+            }
+        } else {
+            printf_f(STDOUT, " ");
+        }
+    }
+    printf_f(STDOUT, "|\n");
+    return;
+}
+
+

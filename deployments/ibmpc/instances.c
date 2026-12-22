@@ -30,6 +30,34 @@ int cmd_sleep (cmd_context_s* ctxt) {
 }
 
 
+int pc_speaker_func (cmd_context_s* ctxt) {
+    int period;
+
+    if (get_data_obj_type(ctxt->params) != OBJ_TYPE_NUM) {
+        printf_f(STDERR, not_a_number);
+        return 0;
+    }
+    period = (unsigned int)ctxt->params->n;
+    obj_consume(&(ctxt->params));
+
+	unsigned char tmp = inb(0x61);
+
+    if (period > 0) {
+	    outb(0x43, 0xb6);
+	    outb(0x42, (unsigned char) (period));
+	    outb(0x42, (unsigned char) (period >> 8));
+
+        if (tmp != (tmp | 3)) {
+		    outb(0x61, tmp | 3);
+	    }
+    } else {
+        tmp &= 0xFC;
+	    outb(0x61, tmp);
+    }
+    return 1;
+}
+
+
 int in_func (cmd_context_s* ctxt) {
     int addr;
 
@@ -91,6 +119,7 @@ int setup_persona_commands (void) {
     keyword_add("in", "(addr) - peek", in_func);
 	keyword_add("out", "<addr> <data> - poke", out_func);
     keyword_add("sleep", "[millisecs] - sleep", cmd_sleep);
+    keyword_add("speaker", "[reload] - pc speaker (0:off)", cmd_sleep);
     keyword_add("format", "- format floppy", cmd_format);
 	return 0;
 }
