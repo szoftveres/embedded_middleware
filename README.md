@@ -9,7 +9,8 @@ This middleware provides a platform-independent, high-level functionality layer,
 * STM32
   * [6 GHz RF signal generator](./deployments/siggen) uses this middleware as its main human access and programming interface, over USB UART, as well as its main file system for storing programs. RF signal generator functionalities are added as custom CLI commands. This middleware turns a very simple hardware platofrm into a stored-program (frequency sweep, power sweep, beacon, etc..) RF signal generator.
   * [Custom DSP/dev board](./deployments/dsp_stm32H7) uses this middleware. Besides an on-board EEPROM, this board features an SD-card slot, and STM32CubeIDE provides a FATFS-SD file system library, which easily integrated into the main abstract file system via a wrapper layer.
-* x86 bare metal
+    * A separate [module](./dsp_lib) adds many DSP functionalilites and commands.
+* IBM-PC
   * [IBM PC operating system](./deployments/ibmpc), bootable from a floppy disk. While not too practical for everyday use, 16-bit x86 CPU and 64k segments serves as a good representation of a *small* system, which this middleware is intended to be able to be deployed to.
 * Linux executable binary
   * [Unix executable](./deployments/unix) compiles this middleware into runnable Linux binary. This build is very useful for development and testing new features, without any special hardware, on a regular Linux PC.
