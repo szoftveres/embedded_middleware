@@ -1,6 +1,6 @@
 ## IBM-PC operating system
 
-Bootable operating system, serving as a *small platform* reference build for [this Middleware](../../os).
+Bootable operating system, serving as a *small platform* reference build for [this Middleware](../../).
 
 ![photo12](photo12.jpg)
 

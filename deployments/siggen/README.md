@@ -8,7 +8,7 @@ Basic specs:
  * Communication interface: USB UART (FT230)
  * Power: +5V, 110mA (via USB)
 
-Runs [this middleware](../../os), with added custom functions to support signal generator functionality.
+Runs [this middleware](../../), with added custom functions to support signal generator functionality.
 
 -->> [Schematics](schematics.pdf) <<--
 
