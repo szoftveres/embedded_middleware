@@ -7,6 +7,8 @@ Bootable operating system, serving as a *small platform* reference build for [th
 ### Run
 
 [1.44 Mbyte disk image](./diskimg/disk144.img), `qemu-system-i386 -fda disk144.img -boot a`
+Then type `help` for available commands.
+
 
 ### Description
 
