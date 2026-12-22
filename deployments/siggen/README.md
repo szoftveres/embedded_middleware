@@ -8,7 +8,7 @@ Basic specs:
  * Communication interface: USB UART (FT230)
  * Power: +5V, 110mA (via USB)
 
-Runs [this System Software](../../os), with added functions to support signal generator functionality.
+Runs [this middleware](../../os), with added custom functions to support signal generator functionality.
 
 -->> [Schematics](schematics.pdf) <<--
 
@@ -108,21 +108,20 @@ E:> help
 
 Programs can be loaded or stored as files with the `loadprg` and `saveprg` commands, the contents of the file system can be listed with the `dir` command, files can be deleted using `del` and copied using the `copy` commands, and the contents can be viewed with the `hexdump` commands.
 
-A minimalist, FAT-like filesystem is implemented on top of the 32 kB EEPROM (device "E"), giving permanent storage with efficient usage of space and familiar programming interface (`open`, `close`, `read`, `write`) for any kind of data storage. An identical 32 kB partition is available to store temporary data in RAM (device "M").
+A minimalist, FAT-like filesystem is implemented on top of the 32 kB EEPROM (*drive letter* "E"), giving permanent storage with efficient usage of space and familiar programming interface (`open`, `close`, `read`, `write`) for any kind of data storage. An identical 32 kB partition is available to store temporary data in RAM (*drive letter* "M").
 
 ```
 E:> dir
-cfg                 24                  n:01,attr:0x0001,start:0x0014
-expsweep            220                 n:02,attr:0x0001,start:0x0015
-flsweep             250                 n:03,attr:0x0001,start:0x0019
-ismbcon             234                 n:04,attr:0x0001,start:0x001d
-swbeacon            194                 n:05,attr:0x0001,start:0x0021
-morsebcn            368                 n:06,attr:0x0001,start:0x0025
-fmbcn               187                 n:07,attr:0x0001,start:0x002b
-primes              248                 n:08,attr:0x0001,start:0x002e
-guess               314                 n:09,attr:0x0001,start:0x0032
-                    6 entries free
-                    457 blocks (29248 Bytes) free
+cfg                 24
+expsweep            220
+flsweep             250
+ismbcon             234
+swbeacon            194
+morsebcn            368
+fmbcn               187
+primes              248
+guess               314
+                    457 blocks free
 ```
 
 ### Program examples

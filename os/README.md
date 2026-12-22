@@ -1,20 +1,18 @@
-# Small embedded system software
+# Middleware for Small Embedded Systems
 
 ### What is this?
 
-Most small embedded operating systems emphasize on driving the hardware and on supporting a set of platforms (CPUs); high-level functionalities are usually custom to the OS. When a new, high-level functionality is needed (e.g. a new, custom command line interface over UART for a microcontroller project, EEPROM storage), it's usually extremely basic (e.g. strcmp() command interpreter and printf() output over bare metal UART, EEPROM pages storing fixed-length data), due to the effort needed to implement these functions properly.
-
-**THIS** software provides a platform-independent, high-level functionality layer, common user experience and development environment, irrespective of the underlying hardware and low-level implementation. It is not a full operating system, but a collection of useful high-level functions, like an advanced, expression-evaluating, interactive command line shell, BASIC-like programming language, abstract file system and file access abstraction layers, etc.. It also includes an extremely small file system implementation that can be deployed on any small block-access device, a canonical console driver, various commands and functions for complex maths and string manipulation, etc... It emphasizes on universally usable common functions and platform-independence, while trying to maintain a small footprint. Modularity and extendability is also important: new, custom parametrizable and object-returning functions and CLI command can be easily added and used even in BASIC programs.
+This middleware provides a platform-independent, high-level functionality layer, common user experience and development environment, irrespective of the underlying hardware and low-level implementation. It is not a full operating system, but a collection of useful high-level functions, like an advanced, expression-evaluating, interactive command line shell, BASIC-like programming language, abstract file system and file access abstraction layers, etc.. It also includes an extremely small file system implementation that can be deployed on any small (several kByte) block-access device, a canonical console driver, various commands and functions for complex maths and string manipulation, etc... It emphasizes on universally usable common functions and platform-independence, while trying to maintain a small footprint. Modularity and extendability are also important: new, custom parametrizable and object-returning functions and CLI command can be easily added and used even in BASIC programs.
 
 
 ### Deployment examples
 * STM32
-  * [6 GHz RF signal generator](../deployments/siggen) uses this system software as its main human access and programming interface, over USB UART. RF signal generator functionalities are added as CLI commands, programs (frequency sweep, power sweep, beacon, etc..) can be stored as files on an on-board 32 kB EEPROM.
-  * [Custom DSP/dev board](../deployments/dsp_stm32H7) uses this system. Besides an on-board EEPROM, this board features an SD-card slot, the FATFS-SD file system is accessible via a wrapper layer.
+  * [6 GHz RF signal generator](../deployments/siggen) uses this middleware as its main human access and programming interface, over USB UART, as well as its main file system for storing programs. RF signal generator functionalities are added as custom CLI commands. This middleware turns a very simple hardware platofrm into a stored-program (frequency sweep, power sweep, beacon, etc..) RF signal generator.
+  * [Custom DSP/dev board](../deployments/dsp_stm32H7) uses this middleware. Besides an on-board EEPROM, this board features an SD-card slot, and STM32CubeIDE provides a FATFS-SD file system library, which easily integrated into the main abstract file system via a wrapper layer.
 * x86 bare metal
-  * [16-bit IBM PC operating system](../deployments/ibmpc), bootable from a floppy disk. 16-bit x86 and a single 64k segment serves as a good representation of a *small* system, which this software is intended to be able to be deployed to.
+  * [IBM PC operating system](../deployments/ibmpc), bootable from a floppy disk. While not too practical for everyday use, 16-bit x86 CPU and 64k segments serves as a good representation of a *small* system, which this middleware is intended to be able to be deployed to.
 * Linux executable binary
-  * [Unix executable](../deployments/unix) makes an instance of this system software runnable as a Linux binary (thanks to its hardware abstraction layer). It's useful for development and testing of new features, on a regular Linux PC.
+  * [Unix executable](../deployments/unix) compiles this middleware into runnable Linux binary. This build is very useful for development and testing new features, without any special hardware, on a regular Linux PC.
 
 
 ## Development goals and priorities
@@ -246,7 +244,7 @@ Files can be referred to by `"filename"` if the file is on the *actual drive*, o
 
 ### Hardware abstraction layer 
 
-After integrating the source code of this software into an existing project (e.g. copying the entire os/ directory into the source tree), platform-specific functions (listed in [hal_plat.h](hal_plat.h)) need to be implemented. E.g. `void *t_malloc (size_t size);`, `char *t_strdup (const char *c);` and `void t_free (void *ptr);` are mandatory. These are normally just wrappers for the off-the-shelf `malloc`, `free` and `strdup`, however they also can be used for tracking memory allocations and detecting leaks.
+After integrating the source code of this middleware into an existing project (e.g. copying the entire os/ directory into the source tree), platform-specific functions (listed in [hal_plat.h](hal_plat.h)) need to be implemented. E.g. `void *t_malloc (size_t size);`, `char *t_strdup (const char *c);` and `void t_free (void *ptr);` are mandatory. These are normally just wrappers for the off-the-shelf `malloc`, `free` and `strdup`, however they also can be used for tracking memory allocations and detecting leaks.
 
 ### Startup and initialization
 
