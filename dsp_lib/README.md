@@ -1,7 +1,5 @@
 # DSP functions
 
-* [DSP chain](#dsp-chain)
-
 ## DSP chain
 
 Features:
@@ -27,7 +25,7 @@ This *job* opens up a WAV file, sends the samples into a downsampling (decimatin
 ```
 adc1src 8000 -> wavfilesnk "audio1.wav"
 ```
-Simple 8 kHz sample rate audio recorder. Moving the side-switch to the *Break* position on the [STM32H7 DSP / controller board](https://github.com/szoftveres/RF_instruments/tree/main/dsp_stm32H7) signals the job elements to finish, in this case to stop recording.
+Simple 8 kHz sample rate audio recorder. Moving the side-switch to the *Break* position on the [STM32H7 DSP / controller board](../deployments/dsp_stm32H7) signals the job elements to finish, in this case to stop recording.
 
 ### DSP chain elements
 
@@ -108,7 +106,7 @@ Description: Audio OFDM modem; 4 QPSK carriers + 1 center pilot, 8 bits (1 byte)
 The packet starts with 4 identical preamble symbols, the receiver autocorrelates them and detects the trailing edge of the preamble pulse train and thereby the symbol boundary. This is done by comparing the result of the (power-compensated) autocorrelation and a delayed copy of it; when the first training symbol (which is different from the preambles) arrives, the autocorrelation drops off while its delayed copy still maintains unity.
 After the training symbol (which is used for per-carrier equalization and phase compensation) the rest of the packet follows a conventional packet structure (length, CRC and data, all encoded into OFDM symbols), except that more training symbols are periodically inserted within the packet payload after a certain number of payload symbols. This is to give the receiver an opportunity to track and compensate for any phase shift during (a potentially long) packet transmission, due to frequency mismatch or phase variation.
 
-Implementation [here](../os/modem.c).
+Implementation [here](modem.c).
 
 ![ofdmmodem_rx](doc/ofdmmodem_rx.png)
 
